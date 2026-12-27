@@ -1,0 +1,22 @@
+@host = http://localhost:5080
+
+### Create
+POST {{host}}/api/products
+Content-Type: application/json
+
+{ "name": "Keyboard", "price": 1499.00, "quantity": 10 }
+
+### Read all
+GET {{host}}/api/products
+
+### Read one
+GET {{host}}/api/products/1
+
+### Update
+PUT {{host}}/api/products/1
+Content-Type: application/json
+
+{ "name": "Mechanical Keyboard", "price": 2499.00, "quantity": 5 }
+
+### Delete
+DELETE {{host}}/api/products/1
