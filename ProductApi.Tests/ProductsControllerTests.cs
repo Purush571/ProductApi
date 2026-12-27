@@ -28,7 +28,7 @@ public class ProductsControllerTests
         var created = Assert.IsType<CreatedAtActionResult>(result.Result);
         var product = Assert.IsType<Product>(created.Value);
         Assert.Equal(1, product.Id);
-        Assert.Equal("Keyboard", product.Name);
+        Assert.Equal("Keyboard", product.ProductName);
         Assert.Equal(1499m, product.Price);
         Assert.Equal(10, product.Quantity);
         Assert.Equal(nameof(ProductsController.GetById), created.ActionName);
@@ -53,8 +53,8 @@ public class ProductsControllerTests
 
         Assert.NotNull(products);
         Assert.Equal(2, products.Count);
-        Assert.Equal("Keyboard", products[0].Name);
-        Assert.Equal("Mouse", products[1].Name);
+        Assert.Equal("Keyboard", products[0].ProductName);
+        Assert.Equal("Mouse", products[1].ProductName);
     }
 
     [Fact]
@@ -86,7 +86,7 @@ public class ProductsControllerTests
         Assert.IsType<NoContentResult>(result);
         var updated = _controller.GetById(product.Id).Value;
         Assert.NotNull(updated);
-        Assert.Equal("Mouse", updated.Name);
+        Assert.Equal("Mouse", updated.ProductName);
         Assert.Equal(499m, updated.Price);
         Assert.Equal(3, updated.Quantity);
     }

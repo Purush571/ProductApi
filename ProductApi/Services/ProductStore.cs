@@ -45,5 +45,5 @@ public class ProductStore
     }
 
     private static Product ToProduct(int id, ProductRequest r) =>
-        new() { Id = id, Name = r.Name, Price = r.Price, Quantity = r.Quantity };
+        new() { Id = id, ProductName = r.Name, Price = r.Price, Quantity = r.Quantity };
 }
