@@ -1,0 +1,40 @@
+name: ProductApi-CI
+
+on:
+  push:
+    branches:
+      - develop
+      - main
+
+  pull_request:
+    branches:
+      - main
+      - develop
+
+jobs:
+  build:
+    name: Build and Test Product API
+    runs-on: ubuntu-latest
+
+    steps:
+      # Step 1: Get source code from GitHub
+      - name: Checkout source code
+        uses: actions/checkout@v7
+
+      # Step 2: Install .NET 10 SDK
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: "10.0.x"
+
+      # Step 3: Restore NuGet packages
+      - name: Restore dependencies
+        run: dotnet restore ProductApi.sln
+
+      # Step 4: Build the solution
+      - name: Build application
+        run: dotnet build ProductApi.sln --configuration Release --no-restore
+
+      # Step 5: Run unit tests
+      - name: Run unit tests
+        run: dotnet test ProductApi.sln --configuration Release --no-build
