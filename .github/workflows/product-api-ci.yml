@@ -1,4 +1,3 @@
-
 name: ProductApi-CI
 
 on:
@@ -24,7 +23,7 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: '10.0.x'
+          dotnet-version: "10.0.x"
 
       - name: Restore dependencies
         run: dotnet restore ProductApi.slnx
@@ -34,3 +33,15 @@ jobs:
 
       - name: Run unit tests
         run: dotnet test ProductApi.slnx --configuration Release --no-build
+
+      # Step 6: Publish the API
+      - name: Publish Product API
+        run: dotnet publish ProductApi/ProductApi.csproj --configuration Release --no-build --output ./publish
+
+      # Step 7: Upload the published files
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: ProductApi-Build
+          path: ./publish/
+          retention-days: 7
