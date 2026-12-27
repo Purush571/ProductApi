@@ -1,17 +1,23 @@
-name: ProductApi-CI
+name: Product API CI-CD
 
 on:
   push:
     branches:
-      - develop
       - main
+      - develop
 
   pull_request:
     branches:
       - main
       - develop
 
+# Required for GitHub OIDC authentication
+permissions:
+  contents: read
+  id-token: write
+
 jobs:
+  # JOB 1: Continuous Integration
   build:
     name: Build and Test Product API
     runs-on: ubuntu-latest
@@ -34,14 +40,42 @@ jobs:
       - name: Run unit tests
         run: dotnet test ProductApi.slnx --configuration Release --no-build
 
-      # Step 6: Publish the API
       - name: Publish Product API
         run: dotnet publish ProductApi/ProductApi.csproj --configuration Release --no-build --output ./publish
 
-      # Step 7: Upload the published files
       - name: Upload build artifact
         uses: actions/upload-artifact@v7
         with:
           name: ProductApi-Build
           path: ./publish/
           retention-days: 7
+
+  # JOB 2: Continuous Deployment
+  deploy:
+    name: Deploy to Azure App Service
+    runs-on: ubuntu-latest
+
+    # Deploy only after a successful build on develop
+    if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+
+    needs: build
+
+    steps:
+      - name: Download build artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: ProductApi-Build
+          path: ./publish
+
+      - name: Login to Azure using OIDC
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Deploy to Azure App Service
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: productapi-dev
+          package: ./publish
